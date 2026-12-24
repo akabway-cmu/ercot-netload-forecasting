@@ -7,8 +7,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from xgboost import XGBRegressor
 
 CATEGORIES = ["hour", "weekday", "month"]
-NUMBERS = ["holiday", "sun_height", "solar_installed", "wind_installed",
-           "net_load_lag48", "net_load_lag168"]
+NUMBERS = ["holiday", "sun_height", "net_load_lag48", "net_load_lag168"]
 
 
 # Trees cannot extrapolate. Installed capacity in 2023-2024 lies above anything seen
