@@ -64,3 +64,18 @@ reserve.index.name = "rule"
 reserve.to_csv(RESULTS / "reserve_2024.csv")
 print("\nFinding 2: reserve on 2024 (rules set on 2023)")
 print(reserve.to_string())
+
+# Where do the misses fall? Coverage in the 5% of 2024 hours with the highest net load.
+peak = y_test >= np.quantile(y_test, 0.95)
+peaks = pd.DataFrame({
+    f"Fixed {100 * share:.1f}% of forecast": {
+        "covered_pct": 100 * np.mean((y_test <= f_test[:, 0] + fixed)[peak]),
+        "mean_reserve_mw": fixed[peak].mean()},
+    "Forecast-based (P95 - P50)": {
+        "covered_pct": 100 * np.mean((y_test <= f_test[:, 0] + dynamic)[peak]),
+        "mean_reserve_mw": dynamic[peak].mean()},
+}).T.round(1)
+peaks.index.name = "rule"
+peaks.to_csv(RESULTS / "reserve_2024_peak_hours.csv")
+print("\nThe same rules in the 5% of 2024 hours with the highest net load")
+print(peaks.to_string())
