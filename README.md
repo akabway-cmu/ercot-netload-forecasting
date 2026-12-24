@@ -10,24 +10,24 @@ data for 2021 to 2024.
 |---|---|
 | Data | Hourly load, wind and solar for ERCOT, 2021 to 2024, with quality checks |
 | Forecast set-up | Forecast made at 10:00 Texas time for every hour of the next day, using only data known by then. A test confirms no feature uses later data. |
-| Features | Hour, weekday, month, US holidays, sun elevation, installed capacity, net load 48 hours and one week earlier |
+| Features | Hour, weekday, month, US holidays, sun elevation, net load 48 hours and one week earlier. Installed capacity was tested and left out. |
 | Models | Persistence baselines, linear regression, XGBoost, and XGBoost quantile regression for P5, P50 and P95 |
 | Uncertainty | 90% band from P5 to P95, widened using 2023 so that it would have covered 90% of that year |
 | Evaluation | Train on 2021 to 2022, tune and calibrate on 2023, test once on 2024 |
 
 ## Results
 
-**Forecast accuracy on 2024.** The P50 of the quantile model had the lowest error, 12.6% below the best baseline.
+**Forecast accuracy on 2024.** Linear regression and the P50 of the quantile model were about equally accurate, with errors 12.3% and 12.6% below the best baseline. The quantile model also gives an uncertainty band, which linear regression does not.
 
 | Model | MAE (MW) | MAE (% of mean net load) |
 |---|---|---|
 | Same hour 2 days earlier | 6,855 | 19.7 |
 | Same hour 1 week earlier | 7,861 | 22.6 |
-| Linear regression | 9,885 | 28.5 |
+| Linear regression | 6,009 | 17.3 |
 | XGBoost | 6,265 | 18.0 |
 | XGBoost quantile, P50 | 5,988 | 17.2 |
 
-**Models that cannot extrapolate.** Installed solar in 2023 and 2024 was far above anything in the training years. With installed capacity as a feature, XGBoost's 2023 error rose from 16.3% to 26.2%, so the tree models leave it out. Linear regression kept it and failed on 2024, when solar reached twice the training maximum.
+**Models that cannot extrapolate.** Installed solar in 2023 and 2024 was far above anything in the training years, and by the end of 2024 it was about twice the training maximum. With installed capacity as a feature, XGBoost's 2023 error rose from 16.3% to 26.2%, and linear regression's 2024 error was 28.5% against 17.3% without it. So the final models leave it out.
 
 **Uncertainty band.** The raw 90% band covered only 80.0% of 2024 hours. Widening it by 1,781 MW on each side, learned from 2023, raised coverage to 88.5%, with an average width of 22.9 GW.
 
@@ -41,14 +41,17 @@ data for 2021 to 2024.
 | 2023 | 7.1 | 18.3 | 15.9 |
 | 2024 | 10.3 | 19.7 | 16.8 |
 
-**Reserve.** Two rules for the reserve held above the P50 forecast were set on 2023 to cover 95% of hours, then tested on 2024. The forecast-based rule met the target with slightly less reserve on average, but its misses fell in the hours that matter most. In the 5% of hours with the highest net load it covered only 68%.
+**Reserve.** Two rules for the reserve held above the P50 forecast were set on 2023 to cover 95% of hours, then tested on 2024. One was a fixed 40.1% of the forecast. The other was forecast-based, P95 minus P50. Neither quite reached 95%, but the forecast-based rule came closer and held slightly less reserve on average.
 
-| Rule | Hours covered (%) | Mean reserve (GW) | Covered in top 5% of hours (%) | Mean reserve in top 5% (GW) |
+Peak hours can be picked in two ways. Picked a day ahead from the forecast, as an operator would, the fixed rule covered all of them but held over two and a half times as much reserve as the forecast-based rule, which covered 91.6%. Picked afterwards by actual net load, the peaks include the hours the forecast got most wrong, and there the forecast-based rule covered only 67.7%.
+
+| Hours checked | Fixed rule: covered (%) | Fixed rule: mean reserve (GW) | Forecast-based: covered (%) | Forecast-based: mean reserve (GW) |
 |---|---|---|---|---|
-| Fixed 40.1% of the forecast | 91.5 | 13.5 | 88.4 | 19.9 |
-| Forecast-based, P95 minus P50 | 94.7 | 13.0 | 67.7 | 9.4 |
+| All 2024 hours | 91.5 | 13.5 | 94.7 | 13.0 |
+| Top 5% by forecast | 100.0 | 21.7 | 91.6 | 8.2 |
+| Top 5% by actual net load | 88.4 | 19.9 | 67.7 | 9.4 |
 
-The week of 19 August 2024 shows why. Demand reached 85.5 GW on 20 August, the highest in the data. Without a weather forecast the model's uncertainty did not grow, and its evening forecasts were about 10 GW low.
+The week of 19 August 2024 shows why. Demand reached 85.5 GW on 20 August, the highest in the data. Without a weather forecast the model's uncertainty did not grow, and its evening forecasts were about 11 GW low.
 
 ![Reserve week](results/reserve_week_2024.png)
 
