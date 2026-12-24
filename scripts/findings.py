@@ -65,17 +65,20 @@ reserve.to_csv(RESULTS / "reserve_2024.csv")
 print("\nFinding 2: reserve on 2024 (rules set on 2023)")
 print(reserve.to_string())
 
-# Where do the misses fall? Coverage in the 5% of 2024 hours with the highest net load.
-peak = y_test >= np.quantile(y_test, 0.95)
-peaks = pd.DataFrame({
-    f"Fixed {100 * share:.1f}% of forecast": {
-        "covered_pct": 100 * np.mean((y_test <= f_test[:, 0] + fixed)[peak]),
-        "mean_reserve_mw": fixed[peak].mean()},
-    "Forecast-based (P95 - P50)": {
-        "covered_pct": 100 * np.mean((y_test <= f_test[:, 0] + dynamic)[peak]),
-        "mean_reserve_mw": dynamic[peak].mean()},
-}).T.round(1)
-peaks.index.name = "rule"
+# Where do the misses fall? Coverage in the 5% of 2024 hours with the highest net load,
+# picked two ways: by the P50 forecast (known a day ahead) and by the actual net load (known only afterwards).
+peak_sets = {
+    "Top 5% by forecast": f_test[:, 0] >= np.quantile(f_test[:, 0], 0.95),
+    "Top 5% by actual": y_test >= np.quantile(y_test, 0.95),
+}
+peak_rows = []
+for hours, peak in peak_sets.items():
+    for rule, r in [(f"Fixed {100 * share:.1f}% of forecast", fixed),
+                    ("Forecast-based (P95 - P50)", dynamic)]:
+        peak_rows.append({"hours": hours, "rule": rule,
+                          "covered_pct": 100 * np.mean((y_test <= f_test[:, 0] + r)[peak]),
+                          "mean_reserve_mw": r[peak].mean()})
+peaks = pd.DataFrame(peak_rows).set_index(["hours", "rule"]).round(1)
 peaks.to_csv(RESULTS / "reserve_2024_peak_hours.csv")
 print("\nThe same rules in the 5% of 2024 hours with the highest net load")
 print(peaks.to_string())

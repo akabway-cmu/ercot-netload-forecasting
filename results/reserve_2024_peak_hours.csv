@@ -1,3 +1,5 @@
-rule,covered_pct,mean_reserve_mw
-Fixed 40.1% of forecast,88.4,19892.1
-Forecast-based (P95 - P50),67.7,9357.2
+hours,rule,covered_pct,mean_reserve_mw
+Top 5% by forecast,Fixed 40.1% of forecast,100.0,21666.0
+Top 5% by forecast,Forecast-based (P95 - P50),91.6,8188.8
+Top 5% by actual,Fixed 40.1% of forecast,88.4,19892.1
+Top 5% by actual,Forecast-based (P95 - P50),67.7,9357.2
