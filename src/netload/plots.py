@@ -42,3 +42,32 @@ def daily_net_load_profile(df, path, months=(6, 7, 8)):
     fig.savefig(path, dpi=200)
     plt.close(fig)
     return profile
+
+
+def forecast_week(local_time, actual, p5, p50, p95, path):
+    """One week of the calibrated 90% band, the P50 forecast and actual net load, in GW."""
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    ax.fill_between(local_time, p5 / 1000, p95 / 1000, color=BLUE, alpha=0.2, label="Calibrated 90% band")
+    ax.plot(local_time, p50 / 1000, color=BLUE, label="P50 forecast")
+    ax.plot(local_time, actual / 1000, color="black", linewidth=1, label="Actual")
+    ax.set_ylabel("Net load (GW)")
+    ax.legend(frameon=True, loc="upper left", ncol=3, fontsize=8)
+    _style(ax)
+    fig.autofmt_xdate()
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def reserve_week(local_time, fixed, forecast_based, path):
+    """Reserve held above the P50 forecast under the two rules, in GW."""
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    ax.plot(local_time, fixed / 1000, color=ORANGE, label="Fixed share of forecast")
+    ax.plot(local_time, forecast_based / 1000, color=BLUE, label="Forecast-based (P95 - P50)")
+    ax.set_ylabel("Reserve above P50 (GW)")
+    ax.legend(frameon=True, loc="upper left", fontsize=8)
+    _style(ax)
+    fig.autofmt_xdate()
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
