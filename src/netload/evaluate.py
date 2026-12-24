@@ -34,3 +34,11 @@ def interval_scores(actual, lower, upper):
         "coverage_pct": 100 * np.mean((actual >= lower) & (actual <= upper)),
         "mean_width_mw": np.mean(upper - lower),
     }
+
+
+def conformal_widening(actual, lower, upper, coverage=0.9):
+    """MW to add on both sides of a band so it would have covered `coverage` of these hours."""
+    actual, lower, upper = map(np.asarray, (actual, lower, upper))
+    scores = np.maximum(lower - actual, actual - upper)
+    level = min(1.0, coverage * (1 + 1 / len(scores)))
+    return float(np.quantile(scores, level))

@@ -1,0 +1,6 @@
+model,mae_mw,rmse_mw,mae_pct
+Same hour 2 days earlier,6854.7,8784.3,19.7
+Same hour 1 week earlier,7861.2,9933.0,22.6
+Linear regression,9885.2,11697.6,28.5
+XGBoost,6265.1,8073.0,18.0
+"XGBoost quantile, P50",5987.8,7662.8,17.2
