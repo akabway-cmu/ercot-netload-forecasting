@@ -1,0 +1,3 @@
+rule,covered_pct,mean_reserve_mw,max_reserve_mw
+Fixed 40.1% of forecast,91.5,13498.9,24296.5
+Forecast-based (P95 - P50),94.7,13002.2,32801.4

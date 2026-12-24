@@ -1,0 +1,4 @@
+test_year,solar_installed_end_gw,solar_share_pct,baseline_mae_pct,p50_mae_pct,raw_band_coverage_pct
+2022,14.2,5.5,19.8,16.7,77.1
+2023,21.2,7.1,18.3,15.9,83.1
+2024,28.8,10.3,19.7,16.8,83.3
