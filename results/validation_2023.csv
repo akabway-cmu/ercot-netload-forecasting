@@ -1,0 +1,4 @@
+model,mae_mw,rmse_mw,mae_pct
+Same hour 2 days earlier,6424.7,8315.6,18.3
+Same hour 1 week earlier,6886.1,9125.5,19.7
+Linear regression,5821.9,7420.8,16.6
