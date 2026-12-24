@@ -19,3 +19,18 @@ def point_errors(actual, forecast):
         "rmse_mw": np.sqrt(np.mean(err ** 2)),
         "mae_pct": 100 * mae / np.mean(np.asarray(actual)),
     }
+
+
+def pinball_loss(actual, forecast, q):
+    """Average quantile (pinball) loss in MW for quantile level q."""
+    diff = np.asarray(actual) - np.asarray(forecast)
+    return np.mean(np.maximum(q * diff, (q - 1) * diff))
+
+
+def interval_scores(actual, lower, upper):
+    """Share of hours inside the band and the band's average width in MW."""
+    actual, lower, upper = map(np.asarray, (actual, lower, upper))
+    return {
+        "coverage_pct": 100 * np.mean((actual >= lower) & (actual <= upper)),
+        "mean_width_mw": np.mean(upper - lower),
+    }

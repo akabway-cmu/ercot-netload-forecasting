@@ -16,6 +16,7 @@ NUMBERS = ["holiday", "sun_height", "solar_installed", "wind_installed",
 TREE_FEATURES = ["hour", "weekday", "month", "holiday", "sun_height",
                  "net_load_lag48", "net_load_lag168"]
 
+QUANTILES = [0.05, 0.5, 0.95]
 
 def linear_model():
     """Linear regression with one switch per hour, weekday and month, and scaled numbers."""
@@ -33,3 +34,8 @@ def xgb_model(**settings):
                   subsample=0.8, colsample_bytree=0.8, random_state=0)
     params.update(settings)
     return XGBRegressor(**params)
+
+
+def xgb_quantile_model(quantiles=QUANTILES, **settings):
+    """One XGBoost model that forecasts several quantiles of net load at once."""
+    return xgb_model(objective="reg:quantileerror", quantile_alpha=list(quantiles), **settings)

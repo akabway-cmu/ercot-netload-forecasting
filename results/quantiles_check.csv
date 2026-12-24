@@ -1,0 +1,3 @@
+,coverage_pct,mean_width_mw,p50_mae_pct,pinball_p5_mw,pinball_p50_mw,pinball_p95_mw
+train 2021-2022,92.3,18974.8,12.6,468.9,2094.0,541.2
+validation 2023,83.1,19139.5,15.9,663.5,2790.8,812.2
